@@ -14,7 +14,7 @@ public class HealthBox : Box
 		return tank.Health < tank.MaxHealth;
 	}
 
-	protected override void Apply(Tank tank)
+	protected override void Apply(ITankUnit tank)
 	{
 		tank.Heal(HealAmount);
 	}

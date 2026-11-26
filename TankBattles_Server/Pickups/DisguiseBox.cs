@@ -19,7 +19,7 @@ public class DisguiseBox : Box
         return !tank.IsMasked;
     }
 
-    protected override void Apply(Tank tank)
+    protected override void Apply(ITankUnit tank)
     {
         var options = Factories
             .Select(factory => factory.CreateAppearance())

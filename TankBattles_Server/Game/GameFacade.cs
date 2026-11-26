@@ -12,7 +12,7 @@ public class GameFacade
     }
 
 
-    public Player JoinGame(string name, string tankType)
+    public Player JoinGame(string name, string tankType, int? team = null)
     {
         ITankFactory factory;
 
@@ -32,12 +32,18 @@ public class GameFacade
         Player player = game.AddPlayer(name, factory);
 
         lobby.AddPlayer(player);
+        lobby.AssignTeam(player, team);
 
         return player;
     }
     public bool StartGame(int playerId)
     {
-        return lobby.StartGame(playerId);
+        bool started = lobby.StartGame(playerId);
+
+        if (started)
+            game.BuildTeams(lobby.Players);   // groups players by TeamId into Squads
+
+        return started;
     }
     public bool SetPlayerReady(int playerId, bool ready)
     {
@@ -50,16 +56,17 @@ public class GameFacade
 
         return true;
     }
-    public bool SetGameMode(int playerId, string gameMode)
-    {
-        if (lobby.HostId != playerId)
-            return false;
+   public bool SetGameMode(int playerId, string gameMode)
+{
+    if (lobby.HostId != playerId || lobby.IsStarted)
+        return false;
 
-        if (gameMode != "Deathmatch" && gameMode != "Practice")
-            return false;
+    string[] allowed = { "Deathmatch", "Practice", Lobby.TeamMode };
+    if (!allowed.Contains(gameMode))
+        return false;
 
-        lobby.SetGameMode(gameMode);
-
-        return true;
-    }
+    lobby.SetGameMode(gameMode);
+    lobby.ReassignTeams();      
+    return true;
+}
 }

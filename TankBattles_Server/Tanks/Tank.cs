@@ -1,4 +1,4 @@
-public class Tank
+public class Tank : ITankUnit
 {
 	public const double Radius = 0.35;
 	public double Speed { get; }

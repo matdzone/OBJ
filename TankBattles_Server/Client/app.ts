@@ -16,11 +16,14 @@ let maze: any = null;
 let gameActive = false;
 let playerReady = false;
 let lobbyInterval: number | null = null;
+let lastServerMode = ""; 
+let gameMode = "";
 
 interface LobbyPlayer {
     id: number;
     name: string;
     isReady: boolean;
+    teamId: number;
 }
 
 interface LobbyResponse {
@@ -50,6 +53,22 @@ document
     .getElementById("changeGameModeButton")!
     .addEventListener("click", changeGameMode);
 
+document
+    .getElementById("changeTeamButton")!
+    .addEventListener("click", changeTeam);
+
+async function initLogin(): Promise<void> {
+    try {
+        const response = await fetch(`${serverUrl}/lobby`);
+        if (!response.ok) return;
+        const lobby: LobbyResponse = await response.json();
+        document.getElementById("teamSelect")!
+            .classList.toggle("hidden", lobby.gameMode !== "Team");
+    } catch { /* server not reachable yet, leave hidden */ }
+}
+initLogin();
+
+
 
 async function joinGame(): Promise<void> {
     const input =
@@ -65,12 +84,16 @@ async function joinGame(): Promise<void> {
     const name = input.value.trim();
     const tankType = tankSelect.value.trim();
 
+    const teamSelect = document.getElementById("teamSelect") as HTMLSelectElement;
+    const teamQuery = teamSelect.classList.contains("hidden") ? "" : `?team=${teamSelect.value}`;
+
+
     if (!name || !tankType)
         return;
-
+    const team = (document.getElementById("teamSelect") as HTMLSelectElement).value;
     const response =
         await fetch(
-            `${serverUrl}/join/${encodeURIComponent(name)}/${encodeURIComponent(tankType)}`,
+            `${serverUrl}/join/${encodeURIComponent(name)}/${encodeURIComponent(tankType)}?${teamQuery}`,
             {
                 method: "POST"
             }
@@ -173,6 +196,7 @@ async function changeGameMode(): Promise<void> {
 
     if (!response.ok) {
         console.log("Could not change game mode");
+        select.value = lastServerMode;
         return;
     }
 
@@ -217,13 +241,18 @@ async function updateLobby(): Promise<void> {
     document
         .getElementById("gameModeValue")!
         .textContent = lobby.gameMode;
+    
+    document.getElementById("teamPicker")!
+        .classList.toggle("hidden", lobby.gameMode !== "Team");
     const gameModeSelect =
         document.getElementById(
             "gameModeSelect"
         ) as HTMLSelectElement;
 
-    gameModeSelect.value =
-        lobby.gameMode;
+    if (lobby.gameMode !== lastServerMode) {
+        gameModeSelect.value = lobby.gameMode;
+        lastServerMode = lobby.gameMode;
+    }
     const playerList =
         document.getElementById(
             "lobbyPlayers"
@@ -241,10 +270,18 @@ async function updateLobby(): Promise<void> {
         const status =
             document.createElement("span");
 
+        gameMode = lobby.gameMode;
+
+        const teamSuffix =
+            lobby.gameMode === "Team"
+                ? ` (Team ${player.teamId})`
+                : "";
+
         name.textContent =
-            player.id === lobby.hostId
+            (player.id === lobby.hostId
                 ? `${player.name} (Host)`
-                : player.name;
+                : player.name)
+            + teamSuffix;
 
         status.textContent =
             player.isReady
@@ -259,6 +296,12 @@ async function updateLobby(): Promise<void> {
         if (player.id === playerId) {
             playerReady = player.isReady;
             updateReadyButton();
+            (document.getElementById("lobbyTeamSelect") as HTMLSelectElement).value = String(player.teamId);
+            document.getElementById("playerName")!.textContent =
+            lobby.gameMode === "Team"
+                ? `${player.name} (Team ${player.teamId})`
+                : player.name;
+
         }
     }
 
@@ -266,8 +309,12 @@ async function updateLobby(): Promise<void> {
         lobby.hostId === playerId;
 
     document
-        .getElementById("hostControls")!
-        .classList.toggle(
+        .getElementById("teamPicker")!
+        .classList.toggle("hidden", lobby.gameMode !== "Team");
+
+    document
+            .getElementById("hostControls")!
+            .classList.toggle(
             "hidden",
             !isHost
         );
@@ -326,6 +373,13 @@ async function loadMaze(): Promise<void> {
 
     maze =
         await response.json();
+}
+
+async function changeTeam(): Promise<void> {
+    if (playerId === null) return;
+    const team = (document.getElementById("lobbyTeamSelect") as HTMLSelectElement).value;
+    await fetch(`${serverUrl}/lobby/team/${playerId}/${team}`, { method: "POST" });
+    await updateLobby();
 }
 
 const heldKeys = new Set<string>();
@@ -552,8 +606,13 @@ function drawTank(player: any, position: RenderPosition): void {
         context.font = "12px Arial";
         context.textAlign = "center";
 
+        const teamSuffix =
+        gameMode === "Team" && player.teamId != null
+            ? ` (Team ${player.teamId})`
+            : "";
+
         context.fillText(
-            player.name.substring(0, 10),
+            `${player.name}${teamSuffix}`.substring(0, 18),
             centerX,
             labelY
         );

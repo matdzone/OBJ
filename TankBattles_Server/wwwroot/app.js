@@ -8,6 +8,8 @@ let maze = null;
 let gameActive = false;
 let playerReady = false;
 let lobbyInterval = null;
+let lastServerMode = "";
+let gameMode = "";
 document
     .getElementById("joinButton")
     .addEventListener("click", joinGame);
@@ -20,14 +22,32 @@ document
 document
     .getElementById("changeGameModeButton")
     .addEventListener("click", changeGameMode);
+document
+    .getElementById("changeTeamButton")
+    .addEventListener("click", changeTeam);
+async function initLogin() {
+    try {
+        const response = await fetch(`${serverUrl}/lobby`);
+        if (!response.ok)
+            return;
+        const lobby = await response.json();
+        document.getElementById("teamSelect")
+            .classList.toggle("hidden", lobby.gameMode !== "Team");
+    }
+    catch { /* server not reachable yet, leave hidden */ }
+}
+initLogin();
 async function joinGame() {
     const input = document.getElementById("nameInput");
     const tankSelect = document.getElementById("tankType");
     const name = input.value.trim();
     const tankType = tankSelect.value.trim();
+    const teamSelect = document.getElementById("teamSelect");
+    const teamQuery = teamSelect.classList.contains("hidden") ? "" : `?team=${teamSelect.value}`;
     if (!name || !tankType)
         return;
-    const response = await fetch(`${serverUrl}/join/${encodeURIComponent(name)}/${encodeURIComponent(tankType)}`, {
+    const team = document.getElementById("teamSelect").value;
+    const response = await fetch(`${serverUrl}/join/${encodeURIComponent(name)}/${encodeURIComponent(tankType)}?${teamQuery}`, {
         method: "POST"
     });
     if (!response.ok)
@@ -85,6 +105,7 @@ async function changeGameMode() {
     });
     if (!response.ok) {
         console.log("Could not change game mode");
+        select.value = lastServerMode;
         return;
     }
     await updateLobby();
@@ -109,19 +130,28 @@ async function updateLobby() {
     document
         .getElementById("gameModeValue")
         .textContent = lobby.gameMode;
+    document.getElementById("teamPicker")
+        .classList.toggle("hidden", lobby.gameMode !== "Team");
     const gameModeSelect = document.getElementById("gameModeSelect");
-    gameModeSelect.value =
-        lobby.gameMode;
+    if (lobby.gameMode !== lastServerMode) {
+        gameModeSelect.value = lobby.gameMode;
+        lastServerMode = lobby.gameMode;
+    }
     const playerList = document.getElementById("lobbyPlayers");
     playerList.innerHTML = "";
     for (const player of lobby.players) {
         const item = document.createElement("li");
         const name = document.createElement("span");
         const status = document.createElement("span");
+        gameMode = lobby.gameMode;
+        const teamSuffix = lobby.gameMode === "Team"
+            ? ` (Team ${player.teamId})`
+            : "";
         name.textContent =
-            player.id === lobby.hostId
+            (player.id === lobby.hostId
                 ? `${player.name} (Host)`
-                : player.name;
+                : player.name)
+                + teamSuffix;
         status.textContent =
             player.isReady
                 ? "Ready"
@@ -132,9 +162,17 @@ async function updateLobby() {
         if (player.id === playerId) {
             playerReady = player.isReady;
             updateReadyButton();
+            document.getElementById("lobbyTeamSelect").value = String(player.teamId);
+            document.getElementById("playerName").textContent =
+                lobby.gameMode === "Team"
+                    ? `${player.name} (Team ${player.teamId})`
+                    : player.name;
         }
     }
     const isHost = lobby.hostId === playerId;
+    document
+        .getElementById("teamPicker")
+        .classList.toggle("hidden", lobby.gameMode !== "Team");
     document
         .getElementById("hostControls")
         .classList.toggle("hidden", !isHost);
@@ -170,6 +208,13 @@ async function loadMaze() {
     const response = await fetch(`${serverUrl}/maze`);
     maze =
         await response.json();
+}
+async function changeTeam() {
+    if (playerId === null)
+        return;
+    const team = document.getElementById("lobbyTeamSelect").value;
+    await fetch(`${serverUrl}/lobby/team/${playerId}/${team}`, { method: "POST" });
+    await updateLobby();
 }
 const heldKeys = new Set();
 const shellMovementKeys = {
@@ -295,7 +340,10 @@ function drawTank(player, position) {
         context.fillStyle = "white";
         context.font = "12px Arial";
         context.textAlign = "center";
-        context.fillText(player.name.substring(0, 10), centerX, labelY);
+        const teamSuffix = gameMode === "Team" && player.teamId != null
+            ? ` (Team ${player.teamId})`
+            : "";
+        context.fillText(`${player.name}${teamSuffix}`.substring(0, 18), centerX, labelY);
     }
 }
 function lighten(hex) {
@@ -339,7 +387,8 @@ const boxStyles = {
     Rocket: { fill: "#c8913a", stroke: "#7a5520" },
     Health: { fill: "#e8e8e8", stroke: "#9a9a9a" },
     Shield: { fill: "#3f7fd6", stroke: "#1f4b8a" },
-    Disguise: { fill: "#8a2be2", stroke: "#491692" }
+    Disguise: { fill: "#8a2be2", stroke: "#491692" },
+    WeaponUpgrade: { fill: "#e0a800", stroke: "#805c00" }
 };
 function drawBox(box) {
     const x = box.position.x * tileSize;
@@ -376,6 +425,13 @@ function drawBox(box) {
         context.beginPath();
         context.ellipse(centerX + 3, centerY - 0.5, 1.8, 1.2, 0, 0, Math.PI * 2);
         context.fill();
+    }
+    else if (box.kind === "WeaponUpgrade") {
+        context.fillStyle = "#ffffff";
+        context.font = "bold 14px Arial";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText("+", centerX, centerY);
     }
     else {
         context.beginPath();

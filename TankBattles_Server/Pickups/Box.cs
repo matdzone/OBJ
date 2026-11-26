@@ -16,18 +16,29 @@ public abstract class Box : IPlayerMoveObserver
 			return;
 		}
 
-		if (!CanApply(player.Tank))
-			return;
+		
 
 		GameSession game = GameManager.Instance.GameSession;
+
+		ITankUnit target = game.PowerUpTarget(player);
+
+		if (!CanApplyTo(target))
+			return;
 
 		if (!game.RemoveBox(this))
 			return;
 
-		Apply(player.Tank);
+		Apply(target);
 	}
+	private bool CanApplyTo(ITankUnit unit) => unit switch
+	{
+		Squad squad => squad.Members.OfType<Tank>()
+						   .Any(t => t.IsAlive && CanApply(t)),
+		Tank tank => tank.IsAlive && CanApply(tank),
+		_=> false
+	};
 
 	protected abstract bool CanApply(Tank tank);
 
-	protected abstract void Apply(Tank tank);
+	protected abstract void Apply(ITankUnit tank);
 }

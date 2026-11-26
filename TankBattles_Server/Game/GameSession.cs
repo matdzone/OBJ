@@ -2,6 +2,7 @@ public class GameSession
 {
 	public List<Player> Players { get; } = new();
 	public List<Projectile> Projectiles { get; } = new();
+	public Dictionary<int, Squad> Teams { get; } = new();
 
 	public Maze Maze { get; }
 
@@ -268,4 +269,26 @@ public class GameSession
 
 		return true;
 	}
+
+	public void BuildTeams(IEnumerable<Player> players)   // call when the game starts
+	{
+		Teams.Clear();
+		foreach (var g in players.Where(p => p.TeamId > 0).GroupBy(p => p.TeamId))
+		{
+			var squad = new Squad(g.Key, $"Team {g.Key}");
+			foreach (var p in g) squad.Add(p.Tank);
+			Teams[g.Key] = squad;
+		}
+	}
+
+	public ITankUnit PowerUpTarget(Player p) =>
+    p.TeamId > 0 && Teams.TryGetValue(p.TeamId, out var squad) ? squad : p.Tank;
+
+	public bool IsGameOver =>
+		Teams.Count > 0
+			? Teams.Values.Count(t => t.IsAlive) <= 1
+			: Players.Count(p => p.Tank.IsAlive) <= 1;     
+
+	public int? WinningTeam =>
+		IsGameOver ? Teams.Values.FirstOrDefault(t => t.IsAlive)?.Id : null;
 }

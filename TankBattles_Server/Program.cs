@@ -40,17 +40,29 @@ app.MapGet("/players", () =>
 	};
 });
 
-app.MapPost("/join/{name}/{tankType}", (string name, string tankType) =>
+app.MapPost("/join/{name}/{tankType}", (string name, string tankType, int? team) =>
 {
 
-	Player player = facade.JoinGame(name, tankType);
+	Player player = facade.JoinGame(name, tankType, team);
 
 	return new
 	{
 		message = "joined " + name,
 		name = player.Name,
-		id = player.ID
+		id = player.ID,
+		teamId = player.TeamId,
 	};
+});
+
+app.MapPost("/lobby/team/{playerId}/{team}", (int playerId, int team) =>
+{
+    var lobby = GameManager.Instance.Lobby;
+    var player = lobby.Players.FirstOrDefault(p => p.ID == playerId);
+    if (player == null || !lobby.IsTeamMode || team is < 1 or > Lobby.TeamCount)
+        return Results.BadRequest(new { message = "Cannot change team" });
+
+    lobby.AssignTeam(player, team);
+    return Results.Ok(new { teamId = player.TeamId });
 });
 app.MapPost("/lobby/mode/{playerId}/{gameMode}", (int playerId, string gameMode) =>
 {
