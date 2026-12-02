@@ -15,6 +15,11 @@ public class Tank : IVisitable
 	public int WeaponUpgradeLevel { get; private set; } = 0;
 
 	private TankState _state = new ActiveState();
+
+	private double _zoneSpeed = 1.0;
+
+	public void ModifySpeed(double factor) => _zoneSpeed *= factor;
+
 	internal void TransitionTo(TankState state) => _state = state;
 
 
@@ -100,6 +105,8 @@ public class Tank : IVisitable
 
 	public bool Update(double deltaSeconds, int drive, int turn, Maze maze)
 	{
+		double zoneSpeed = _zoneSpeed;
+		_zoneSpeed = 1.0;
 		UpdateMask(deltaSeconds);
 		_state.Update(this, deltaSeconds);
 		if (_state.SpeedMultiplier == 0) return false;
@@ -109,7 +116,7 @@ public class Tank : IVisitable
 		if (drive == 0)
 			return false;
 
-		double distance = drive * Speed * _state.SpeedMultiplier * deltaSeconds;
+		double distance = drive * Speed * _state.SpeedMultiplier * zoneSpeed * deltaSeconds;
 
 		double newX = X + DirectionX * distance;
 		double newY = Y + DirectionY * distance;

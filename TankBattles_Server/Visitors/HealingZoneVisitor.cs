@@ -6,10 +6,10 @@ public class HealingZoneVisitor : IGameVisitor
 	private readonly double _centerX;
 	private readonly double _centerY;
 
-	public HealingZoneVisitor(Maze maze)
+	public HealingZoneVisitor(double centerX, double centerY)
 	{
-		_centerX = maze.Width / 2.0;
-		_centerY = maze.Height / 2.0;
+		_centerX = centerX;
+		_centerY = centerY;
 	}
 
 	public void Visit(Tank tank)

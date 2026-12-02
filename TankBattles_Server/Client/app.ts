@@ -778,33 +778,39 @@ async function updateGame(): Promise<void> {
     }
 }
 
-const healingZoneRadius = 2.5;
+const zones = [
+    // healing: top left
+    { x: 0.25, y: 0.25, radius: 2.5, fill: "rgba(0, 200, 0, 0.25)", stroke: "rgba(0, 220, 0, 0.8)" },
+    // speed: center
+    { x: 0.5, y: 0.5, radius: 2.0, fill: "rgba(0, 150, 255, 0.25)", stroke: "rgba(0, 170, 255, 0.8)" },
+    // damaging: bottom right
+    { x: 0.75, y: 0.75, radius: 2.0, fill: "rgba(220, 40, 40, 0.25)", stroke: "rgba(240, 60, 60, 0.8)" }
+];
 
-function drawHealingZone(): void {
+function drawZones(): void {
 
     if (!maze)
         return;
 
-    const centerX = (maze.width / 2) * tileSize;
-    const centerY = (maze.height / 2) * tileSize;
-
     context.save();
-
-    context.beginPath();
-    context.arc(
-        centerX,
-        centerY,
-        healingZoneRadius * tileSize,
-        0,
-        Math.PI * 2
-    );
-
-    context.fillStyle = "rgba(0, 200, 0, 0.25)";
-    context.fill();
-
-    context.strokeStyle = "rgba(0, 220, 0, 0.8)";
     context.lineWidth = 2;
-    context.stroke();
+
+    for (const zone of zones) {
+        context.beginPath();
+        context.arc(
+            maze.width * zone.x * tileSize,
+            maze.height * zone.y * tileSize,
+            zone.radius * tileSize,
+            0,
+            Math.PI * 2
+        );
+
+        context.fillStyle = zone.fill;
+        context.fill();
+
+        context.strokeStyle = zone.stroke;
+        context.stroke();
+    }
 
     context.restore();
 }
@@ -857,7 +863,7 @@ function render(time: number): void {
         );
 
         drawMaze();
-        drawHealingZone();
+        drawZones();
 
         for (const box of boxes) {
             drawBox(box);

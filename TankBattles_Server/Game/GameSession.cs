@@ -12,6 +12,8 @@ public class GameSession
 	private readonly object _boxLock = new();
 	private readonly object _updateLock = new();
 	private readonly HealingZone _healingZone;
+	private readonly DamagingZone _damagingZone;
+	private readonly SpeedZone _speedZone;
 
 
 	private const int MaxBoxes = 2;
@@ -20,6 +22,11 @@ public class GameSession
 	{
 		Maze = MazeDirector.Classic(new MazeBuilder()).Build();
 		_healingZone = new HealingZone(Maze);
+		_damagingZone = new DamagingZone(Maze);
+		_speedZone = new SpeedZone(Maze);
+
+		// every tick
+
 	}
 
 	public List<Box> Boxes
@@ -173,6 +180,8 @@ public class GameSession
 			UpdateTanks(deltaSeconds);
 			UpdateProjectiles(deltaSeconds);
 			_healingZone.Update(deltaSeconds, Players);
+			_damagingZone.Update(deltaSeconds, Players, Projectiles);
+			_speedZone.Update(Players, Projectiles);
 		}
 	}
 

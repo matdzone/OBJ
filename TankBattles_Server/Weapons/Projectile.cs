@@ -1,9 +1,10 @@
 using System.Text.Json.Serialization;
 using System.Runtime.CompilerServices;
 using System;
-public class Projectile
+public class Projectile : IVisitable
 {
 	public const double Radius = 0.1;
+	private double _zoneSpeed = 1.0;
 
 	public double X { get; private set; }
 	public double Y { get; private set; }
@@ -64,6 +65,10 @@ public class Projectile
 		MaxLifetime = maxLifetime;
 	}
 
+	public void Accept(IGameVisitor visitor) => visitor.Visit(this);
+
+    public void ModifySpeed(double factor) => _zoneSpeed *= factor;
+
 	public Projectile ShallowCopy() => (Projectile)MemberwiseClone();
 
 	public Projectile Clone()
@@ -117,8 +122,9 @@ public class Projectile
 
 	public void Move(double deltaSeconds)
 	{
-		Movement.Move(this, deltaSeconds);
-		if (hitCooldown > 0)
+		 Movement.Move(this, deltaSeconds * _zoneSpeed);
+        _zoneSpeed = 1.0;
+		if (hitCooldown > 0) hitCooldown -= deltaSeconds;
 	{
     hitCooldown -= deltaSeconds;
 	}
