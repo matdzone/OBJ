@@ -7,10 +7,16 @@ public class WallTypeFactory
     {
         if (!_types.TryGetValue(name, out WallType? wallType))
         {
-            // Sukuriame 1 MiB tekstūros duomenų 1024 * 1024
-            byte[] textureData = new byte[4*4];
+            string textureUrl = "/texture/bricks.png";
 
-            wallType = new WallType(name, isWalkable, textureData);
+            byte[] textureData = File.ReadAllBytes(
+                Path.Combine("wwwroot", "texture", "bricks.png")
+            );
+
+            wallType = new WallType(
+                name, isWalkable, textureUrl, textureData
+            );
+
             _types.Add(name, wallType);
         }
 

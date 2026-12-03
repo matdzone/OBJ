@@ -13,6 +13,25 @@ const context =
 const tileSize = 20;
 
 let maze: any = null;
+
+
+const wallTextures = new Map<string, HTMLImageElement>();
+
+function getWallTexture(url: string): HTMLImageElement {
+    let texture = wallTextures.get(url);
+
+    if (!texture) {
+        texture = new Image();
+        texture.src = url;
+
+        wallTextures.set(url, texture);
+    }
+
+    return texture;
+}
+
+
+
 let gameActive = false;
 let playerReady = false;
 let lobbyInterval: number | null = null;
@@ -458,23 +477,43 @@ setInterval(
 );
 
 
+
 function drawMaze(): void {
 
     if (!maze)
         return;
 
-    context.fillStyle = "#4a4f58";
-
     for (const wall of maze.walls) {
 
-        context.fillRect(
-            wall.position.x * tileSize,
-            wall.position.y * tileSize,
-            tileSize,
-            tileSize
-        );
+        const x = wall.position.x * tileSize;
+        const y = wall.position.y * tileSize;
+
+        const texture = getWallTexture(wall.type.textureUrl);
+
+        if (texture.complete && texture.naturalWidth > 0) {
+
+            context.drawImage(
+                texture,
+                x,
+                y,
+                tileSize,
+                tileSize
+            );
+
+        } else {
+
+            context.fillStyle = "#4a4f58";
+
+            context.fillRect(
+                x,
+                y,
+                tileSize,
+                tileSize
+            );
+        }
     }
 }
+
 
 
 function drawTank(player: any, position: RenderPosition): void {
