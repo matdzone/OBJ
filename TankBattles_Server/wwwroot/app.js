@@ -5,6 +5,16 @@ const canvas = document.getElementById("gameCanvas");
 const context = canvas.getContext("2d");
 const tileSize = 20;
 let maze = null;
+const wallTextures = new Map();
+function getWallTexture(url) {
+    let texture = wallTextures.get(url);
+    if (!texture) {
+        texture = new Image();
+        texture.src = url;
+        wallTextures.set(url, texture);
+    }
+    return texture;
+}
 let gameActive = false;
 let playerReady = false;
 let lobbyInterval = null;
@@ -241,9 +251,17 @@ setInterval(() => sendInput(true), 500);
 function drawMaze() {
     if (!maze)
         return;
-    context.fillStyle = "#4a4f58";
     for (const wall of maze.walls) {
-        context.fillRect(wall.position.x * tileSize, wall.position.y * tileSize, tileSize, tileSize);
+        const x = wall.position.x * tileSize;
+        const y = wall.position.y * tileSize;
+        const texture = getWallTexture(wall.type.textureUrl);
+        if (texture.complete && texture.naturalWidth > 0) {
+            context.drawImage(texture, x, y, tileSize, tileSize);
+        }
+        else {
+            context.fillStyle = "#4a4f58";
+            context.fillRect(x, y, tileSize, tileSize);
+        }
     }
 }
 function drawTank(player, position) {
