@@ -14,7 +14,7 @@ public class GameSession
 	private readonly HealingZone _healingZone;
 	private readonly DamagingZone _damagingZone;
 	private readonly SpeedZone _speedZone;
-
+	private readonly IProjectileHandler _projectileChain;
 
 	private const int MaxBoxes = 2;
 
@@ -25,8 +25,28 @@ public class GameSession
 		_damagingZone = new DamagingZone(Maze);
 		_speedZone = new SpeedZone(Maze);
 
-		// every tick
+		ProjectileHandler expired =
+			new ExpiredProjectileHandler();
 
+		ProjectileHandler hitBeforeMove =
+			new TankCollisionHandler();
+
+		ProjectileHandler move =
+			new MoveProjectileHandler();
+
+		ProjectileHandler wallCollision =
+			new WallCollisionHandler();
+
+		ProjectileHandler hitAfterMove =
+			new TankCollisionHandler();
+
+		expired
+			.SetNext(hitBeforeMove)
+			.SetNext(move)
+			.SetNext(wallCollision)
+			.SetNext(hitAfterMove);
+
+		_projectileChain = expired;
 	}
 
 	public List<Box> Boxes
@@ -240,7 +260,7 @@ public class GameSession
 			return true;
 		}
 	}
-
+	/* Pries CoR
 	private void UpdateProjectiles(double deltaSeconds)
 	{
 		for (int i = Projectiles.Count - 1; i >= 0; i--)
@@ -266,8 +286,25 @@ public class GameSession
 				Projectiles.RemoveAt(i);
 		}
 	}
+	*/
+	private void UpdateProjectiles(double deltaSeconds)
+	{
+		for (int i = Projectiles.Count - 1; i >= 0; i--)
+		{
+			ProjectileContext context =
+				new ProjectileContext(
+					Projectiles[i],
+					this,
+					deltaSeconds
+				);
 
-	private bool TryHit(Projectile projectile)
+			_projectileChain.Handle(context);
+
+			if (context.ShouldRemove)
+				Projectiles.RemoveAt(i);
+		}
+	}
+	internal bool TryHit(Projectile projectile)
 	{
 		if (!projectile.CanHit){return false;}
 		double hitDistance = Tank.Radius + Projectile.Radius;
