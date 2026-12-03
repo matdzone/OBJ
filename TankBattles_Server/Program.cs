@@ -14,10 +14,11 @@ Lobby lobby = new Lobby("Main Lobby");
 */
 
 GameManager gameManager = GameManager.Instance;
-
 GameSession game = gameManager.GameSession;
-GameFacade facade = new GameFacade();
-CommandInvoker commandInvoker = new CommandInvoker();
+Lobby lobby = gameManager.Lobby;
+IGameMediator mediator =new GameMediator(game, lobby);
+GameFacade facade =new GameFacade(mediator);
+CommandInvoker commandInvoker =new CommandInvoker();
 app.MapGet("/api", () =>
 {
 	return "tank battles server!";
