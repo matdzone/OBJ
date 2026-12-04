@@ -1,37 +1,29 @@
 
-public class HealExpression : IExpression
+public sealed class HealExpression : PlayerExpression
 {
-    private readonly int _playerId;
     private readonly int _amount;
 
     public HealExpression(int playerId, int amount)
+        : base(playerId)
     {
-        _playerId = playerId;
         _amount = amount;
     }
 
-    public void Interpret(InterpreterContext context)
+    protected override bool Validate(
+        Player player, InterpreterContext context)
     {
-        Player? player = context.Game.GetPlayer(_playerId);
-
-        if (player == null)
-        {
-            Console.WriteLine("Player not found.");
-            return;
-        }
-
         if (_amount <= 0)
         {
             Console.WriteLine("Heal amount must be positive.");
-            return;
+            return false;
         }
 
-        if (!player.Tank.IsAlive)
-        {
-            Console.WriteLine("Player is dead.");
-            return;
-        }
+        return true;
+    }
 
+    protected override void Execute(
+        Player player, InterpreterContext context)
+    {
         player.Tank.Heal(_amount);
 
         Console.WriteLine(
