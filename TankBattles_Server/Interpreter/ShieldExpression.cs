@@ -1,35 +1,26 @@
 
-public class ShieldExpression : IExpression
+public sealed class ShieldExpression : PlayerExpression
 {
-    private readonly int _playerId;
-
     public ShieldExpression(int playerId)
+        : base(playerId)
     {
-        _playerId = playerId;
     }
 
-    public void Interpret(InterpreterContext context)
+    protected override bool Validate(
+        Player player, InterpreterContext context)
     {
-        Player? player = context.Game.GetPlayer(_playerId);
-
-        if (player == null)
-        {
-            Console.WriteLine("Player not found.");
-            return;
-        }
-
-        if (!player.Tank.IsAlive)
-        {
-            Console.WriteLine("Player is dead.");
-            return;
-        }
-
         if (player.Tank.Shield > 0)
         {
             Console.WriteLine("Player already has a shield.");
-            return;
+            return false;
         }
 
+        return true;
+    }
+
+    protected override void Execute(
+        Player player, InterpreterContext context)
+    {
         player.Tank.AddShield(ShieldBox.ShieldAmount);
 
         Console.WriteLine(
