@@ -1,4 +1,4 @@
 public interface IVisitable
 {
-	void Accept(IGameVisitor visitor);
+	void Accept(IVisitor visitor);
 }

@@ -1,4 +1,4 @@
-public class SpeedZoneVisitor : IGameVisitor
+public class SpeedZoneVisitor : IVisitor
 {
 	public const double Radius = 2.0;
 	private const double SpeedFactor = 1.5;

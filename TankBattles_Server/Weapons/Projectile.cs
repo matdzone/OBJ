@@ -65,7 +65,7 @@ public class Projectile : IVisitable
 		MaxLifetime = maxLifetime;
 	}
 
-	public void Accept(IGameVisitor visitor) => visitor.Visit(this);
+	public void Accept(IVisitor visitor) => visitor.Visit(this);
 
     public void ModifySpeed(double factor) => _zoneSpeed *= factor;
 

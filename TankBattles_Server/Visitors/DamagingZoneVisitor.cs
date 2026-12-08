@@ -1,4 +1,4 @@
-public class DamagingZoneVisitor : IGameVisitor
+public class DamagingZoneVisitor : IVisitor
 {
 	public const double Radius = 2.0;
 	private const int DamageAmount = 5;

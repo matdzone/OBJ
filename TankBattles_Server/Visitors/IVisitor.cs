@@ -1,6 +1,5 @@
-public interface IGameVisitor
+public interface IVisitor
 {
 	void Visit(Tank tank);
-	void Visit(Wall wall);
 	void Visit(Projectile projectile);
 }

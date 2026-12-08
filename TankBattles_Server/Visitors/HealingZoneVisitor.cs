@@ -1,4 +1,4 @@
-public class HealingZoneVisitor : IGameVisitor
+public class HealingZoneVisitor : IVisitor
 {
 	public const double Radius = 2.5;
 	private const int HealAmount = 5;
