@@ -14,7 +14,7 @@ public sealed class ShieldBox : Box
 		return tank.Shield == 0;
 	}
 
-	protected override void Apply(Tank tank)
+	protected override void Apply(ITankUnit tank)
 	{
 		tank.AddShield(ShieldAmount);
 	}

@@ -1,4 +1,5 @@
-public class Tank : IVisitable
+public class Tank : IVisitable, ITankUnit
+
 {
 	public const double Radius = 0.35;
 	public double Speed { get; }
@@ -7,7 +8,7 @@ public class Tank : IVisitable
 	public const double RocketSpeed = 5.0;
 	public TankAppearance? Appearance { get; private set; }
 	private TankAppearance? _realAppearance { get; set; }
-	public void Accept(IGameVisitor visitor) => visitor.Visit(this);
+	public void Accept(IVisitor visitor) => visitor.Visit(this);
 
 	public bool IsMasked => _realAppearance != null;
 	public const double MaskDuration = 4.0;

@@ -8,6 +8,9 @@ public class Lobby
 	public string GameMode { get; private set; } = "Deathmatch";
 
 	public bool IsStarted { get; private set; }
+	public const string TeamMode = "Team";
+	public bool IsTeamMode => GameMode == TeamMode;
+	public const int TeamCount = 2;
 
 	public Lobby(string name)
 	{
@@ -79,4 +82,24 @@ public class Lobby
 
 		return true;
 	}
+
+	public int AssignTeam(Player player, int? requested)
+	{
+		if (!IsTeamMode) { player.TeamId = 0; return 0; }
+
+		if (requested is >= 1 and <= TeamCount)
+			player.TeamId = requested.Value;
+		else
+			player.TeamId = Enumerable.Range(1, TeamCount)
+				.OrderBy(t => Players.Count(p => p.TeamId == t && p != player))
+				.First();
+
+		return player.TeamId;
+	}
+	public void ReassignTeams()
+	{
+		foreach (var p in Players) p.TeamId = 0;
+		foreach (var p in Players) AssignTeam(p, null);
+	}
+
 }

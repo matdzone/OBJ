@@ -12,7 +12,7 @@ public sealed class RocketBox : Box
 		return !tank.Weapon.IsSingleUse;
 	}
 
-	protected override void Apply(Tank tank)
+	protected override void Apply(ITankUnit tank)
 	{
 		tank.EquipWeapon(new RocketWeapon());
 	}

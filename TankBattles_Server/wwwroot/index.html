@@ -16,9 +16,7 @@
 		<div id="login" class="panel">
 			<h2>Join server</h2>
 
-			<input id="nameInput"
-				   type="text"
-				   placeholder="Player name">
+			<input id="nameInput" type="text" placeholder="Player name">
 
 			<select id="tankType">
 				<option value="light">Light Tank</option>
@@ -26,9 +24,12 @@
 				<!-- <option value="medium">Medium Tank</option> -->
 			</select>
 
-			<button id="joinButton">
-				Join
-			</button>
+			<select id="teamSelect" class="hidden">
+				<option value="1">Team 1 (Red)</option>
+				<option value="2">Team 2 (Blue)</option>
+			</select>
+
+			<button id="joinButton">Join</button>
 		</div>
 
 
@@ -45,6 +46,14 @@
 				<strong id="gameModeValue">Deathmatch</strong>
 			</p>
 
+			<div id="teamPicker" class="hidden">
+				<select id="lobbyTeamSelect">
+					<option value="1">Team 1 (Red)</option>
+					<option value="2">Team 2 (Blue)</option>
+				</select>
+				<button id="changeTeamButton">Switch team</button>
+			</div>
+
 			<ul id="lobbyPlayers"></ul>
 
 			<button id="readyButton">
@@ -55,6 +64,7 @@
 				<select id="gameModeSelect">
 					<option value="Deathmatch">Deathmatch</option>
 					<option value="Practice">Practice</option>
+					<option value="Team">Team</option>
 				</select>
 
 				<button id="changeGameModeButton">

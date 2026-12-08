@@ -14,6 +14,7 @@ public class Player
 
 	public int Drive { get; private set; }
 	public int Turn { get; private set; }
+	public int TeamId { get; set; } = 0; 
 
 	public Player(int id, string name, Tank tank)
 	{

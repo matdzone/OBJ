@@ -12,7 +12,7 @@ public sealed class WeaponUpgradeBox : Box
         return tank.WeaponUpgradeLevel < 3;
     }
 
-    protected override void Apply(Tank tank)
+    protected override void Apply(ITankUnit tank)
     {
         tank.UpgradeWeapon();
     }
