@@ -1,29 +1,14 @@
 
-public class KillExpression : IExpression
+public sealed class KillExpression : PlayerExpression
 {
-    private readonly int _playerId;
-
     public KillExpression(int playerId)
+        : base(playerId)
     {
-        _playerId = playerId;
     }
 
-    public void Interpret(InterpreterContext context)
+    protected override void Execute(
+        Player player, InterpreterContext context)
     {
-        Player? player = context.Game.GetPlayer(_playerId);
-
-        if (player == null)
-        {
-            Console.WriteLine("Player not found.");
-            return;
-        }
-
-        if (!player.Tank.IsAlive)
-        {
-            Console.WriteLine("Player is already dead.");
-            return;
-        }
-
         int damage = player.Tank.Health + player.Tank.Shield;
 
         player.Tank.TakeDamage(damage);
