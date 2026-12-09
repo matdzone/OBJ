@@ -17,6 +17,8 @@ public class Tank : IVisitable, ITankUnit
 
 	private TankState _state = new ActiveState();
 
+	public bool AwaitingRespawn { get; private set; }
+
 	private double _zoneSpeed = 1.0;
 
 	public void ModifySpeed(double factor) => _zoneSpeed *= factor;
@@ -225,6 +227,92 @@ public class Tank : IVisitable, ITankUnit
 	internal void ApplyHeal(int amount) => Health = Math.Min(MaxHealth, Health + amount);
 
 	internal void RestoreHealth() => Health = MaxHealth;
+
+	internal void RequestRespawn() => AwaitingRespawn = true;
+
+	internal void CompleteRespawn()
+	{
+		AwaitingRespawn = false;
+		TransitionTo(new RespawningState());
+	}
+
+	public ITankMemento CreateMemento(string label)
+	{
+		return new TankMemento(
+			this,
+			label,
+			X,
+			Y,
+			Angle,
+			Health,
+			Shield,
+			Weapon,
+			WeaponUpgradeLevel,
+			ShellMovement,
+			_realAppearance ?? Appearance
+		);
+	}
+
+	public void Restore(ITankMemento memento)
+	{
+		if (memento is not TankMemento saved || !ReferenceEquals(saved.Owner, this))
+			throw new ArgumentException("The memento belongs to another tank.", nameof(memento));
+
+		X = saved.X;
+		Y = saved.Y;
+		Angle = saved.Angle;
+		Health = saved.Health;
+		Shield = saved.Shield;
+		Weapon = saved.Weapon;
+		WeaponUpgradeLevel = saved.WeaponUpgradeLevel;
+		ShellMovement = saved.ShellMovement;
+		Appearance = saved.Appearance;
+		_realAppearance = null;
+		_maskTimeLeft = 0;
+	}
+
+	private sealed class TankMemento : ITankMemento
+	{
+		public string Label { get; }
+		public DateTime CreatedAt { get; } = DateTime.UtcNow;
+
+		public Tank Owner { get; }
+		public double X { get; }
+		public double Y { get; }
+		public double Angle { get; }
+		public int Health { get; }
+		public int Shield { get; }
+		public Weapon Weapon { get; }
+		public int WeaponUpgradeLevel { get; }
+		public string ShellMovement { get; }
+		public TankAppearance? Appearance { get; }
+
+		public TankMemento(
+			Tank owner,
+			string label,
+			double x,
+			double y,
+			double angle,
+			int health,
+			int shield,
+			Weapon weapon,
+			int weaponUpgradeLevel,
+			string shellMovement,
+			TankAppearance? appearance)
+		{
+			Owner = owner;
+			Label = label;
+			X = x;
+			Y = y;
+			Angle = angle;
+			Health = health;
+			Shield = shield;
+			Weapon = weapon;
+			WeaponUpgradeLevel = weaponUpgradeLevel;
+			ShellMovement = shellMovement;
+			Appearance = appearance;
+		}
+	}
 	public void SetAppearance(TankAppearance appearance)
 	{
 		Appearance = appearance;

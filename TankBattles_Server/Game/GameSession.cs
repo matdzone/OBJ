@@ -6,6 +6,7 @@ public class GameSession
 
 	public Maze Maze { get; }
 	public MazeGrid Grid { get; }
+	public TankCheckpoints Checkpoints { get; } = new();
 
 	private int _nextPlayerId = 0;
 
@@ -85,6 +86,8 @@ public class GameSession
 
 			Players.Add(player);
 		}
+
+		Checkpoints.Save(player, "Spawn");
 
 		lock (_boxLock)
 		{
@@ -223,6 +226,35 @@ public class GameSession
 			// 	continue;
 
 			player.Update(deltaSeconds, Maze);
+
+			if (player.Tank.AwaitingRespawn)
+				Respawn(player);
+		}
+	}
+
+	private void Respawn(Player player)
+	{
+		ITankMemento? checkpoint = Checkpoints.Latest(player.ID);
+
+		if (checkpoint != null)
+			player.Tank.Restore(checkpoint);
+		else
+			player.Tank.RestoreHealth();
+
+		player.Tank.CompleteRespawn();
+	}
+
+	public void ResetTanksToCheckpoints()
+	{
+		lock (_updateLock)
+		{
+			foreach (Player player in Players)
+			{
+				ITankMemento? checkpoint = Checkpoints.Latest(player.ID);
+
+				if (checkpoint != null)
+					player.Tank.Restore(checkpoint);
+			}
 		}
 	}
 

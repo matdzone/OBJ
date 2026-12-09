@@ -12,7 +12,6 @@ public sealed class DestroyedState : TankState
 		_timeLeft -= deltaSeconds;
 		if (_timeLeft > 0) return;
 
-		tank.RestoreHealth();
-		tank.TransitionTo(new RespawningState());
+		tank.RequestRespawn();
 	}
 }
