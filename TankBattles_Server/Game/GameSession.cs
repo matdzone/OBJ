@@ -1,10 +1,11 @@
 public class GameSession
 {
-	public List<Player> Players { get; } = new();
+	public PlayerRegistry Players { get; } = new();
 	public List<Projectile> Projectiles { get; } = new();
 	public Dictionary<int, Squad> Teams { get; } = new();
 
 	public Maze Maze { get; }
+	public MazeGrid Grid { get; }
 
 	private int _nextPlayerId = 0;
 
@@ -16,12 +17,15 @@ public class GameSession
 	private readonly DamagingZone _damagingZone;
 	private readonly SpeedZone _speedZone;
 	private readonly IProjectileHandler _projectileChain;
+	private readonly IEnumerator<Position> _spawnPoints;
 
 	private const int MaxBoxes = 2;
 
 	public GameSession()
 	{
 		Maze = MazeDirector.Classic(new MazeBuilder()).Build();
+		Grid = new MazeGrid(Maze);
+		_spawnPoints = new SpawnPoints(Grid).GetEnumerator();
 		_healingZone = new HealingZone(Maze);
 		_damagingZone = new DamagingZone(Maze);
 		_speedZone = new SpeedZone(Maze);
@@ -74,10 +78,13 @@ public class GameSession
 
 		Player player = new Player(_nextPlayerId++, name, tank);
 
-		player.Tank.PlaceOnTile(2, 2);
-
 		lock (_updateLock)
+		{
+			Position spawn = NextSpawnPoint();
+			player.Tank.PlaceOnTile(spawn.X, spawn.Y);
+
 			Players.Add(player);
+		}
 
 		lock (_boxLock)
 		{
@@ -88,14 +95,20 @@ public class GameSession
 		return player;
 	}
 
-	public IIterator<Player> CreatePlayerIterator()
+	private Position NextSpawnPoint()
 	{
-		return new ListIterator<Player>(Players);
+		if (!_spawnPoints.MoveNext())
+		{
+			_spawnPoints.Reset();
+			_spawnPoints.MoveNext();
+		}
+
+		return _spawnPoints.Current;
 	}
 
 	public Player? GetPlayer(int id)
 	{
-		return Players.FirstOrDefault(p => p.ID == id);
+		return Players.Find(id);
 	}
 
 	public Player? FindNearestEnemy(int ownerId, Position from)
@@ -119,17 +132,15 @@ public class GameSession
 			if (_boxes.Count >= MaxBoxes)
 				return null;
 
-			Box? box = _boxFactory.Create(Maze, Players, _boxes);
+			Box? box = _boxFactory.Create(Grid, Players, _boxes);
 
 			if (box == null)
 				return null;
 
 			_boxes.Add(box);
 
-			IIterator<Player> players = CreatePlayerIterator();
-
-			while (players.HasNext())
-				players.Next().AddMoveObserver(box);
+			foreach (Player player in Players)
+				player.AddMoveObserver(box);
 
 			return box;
 		}
@@ -142,10 +153,8 @@ public class GameSession
 			if (!_boxes.Remove(box))
 				return false;
 
-			IIterator<Player> players = CreatePlayerIterator();
-
-			while (players.HasNext())
-				players.Next().RemoveMoveObserver(box);
+			foreach (Player player in Players)
+				player.RemoveMoveObserver(box);
 
 			return true;
 		}

@@ -1,4 +1,6 @@
-public class MazeGrid : IIterableCollection<Position>
+using System.Collections;
+
+public class MazeGrid : IEnumerable<Position>
 {
 	private readonly bool[,] _walkable;
 
@@ -16,8 +18,18 @@ public class MazeGrid : IIterableCollection<Position>
 				_walkable[x, y] = maze.CanMoveTo(x, y);
 	}
 
-	public IIterator<Position> CreateIterator()
+	public bool IsWalkable(int x, int y)
+	{
+		return x >= 0 && x < Width && y >= 0 && y < Height && _walkable[x, y];
+	}
+
+	public IEnumerator<Position> GetEnumerator()
 	{
 		return new GridIterator(_walkable);
+	}
+
+	IEnumerator IEnumerable.GetEnumerator()
+	{
+		return GetEnumerator();
 	}
 }
