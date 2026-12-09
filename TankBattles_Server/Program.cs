@@ -1,5 +1,16 @@
 //FlyweightMemoryTest.Run();
+if (args.Contains("--proxy-benchmark"))
+{
+	ProxyBenchmark.Run();
+	return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
+
+TextureLibrary.Configure(
+	builder.Configuration.GetValue("Textures:ProxyMode", TextureProxyMode.Protected),
+	builder.Configuration.GetValue("Textures:MaxBytes", TextureLibrary.DefaultMaxBytes)
+);
 
 var app = builder.Build();
 
@@ -19,6 +30,24 @@ Lobby lobby = gameManager.Lobby;
 IGameMediator mediator =new GameMediator(game, lobby);
 GameFacade facade =new GameFacade(mediator);
 CommandInvoker commandInvoker =new CommandInvoker();
+app.MapGet("/textures/{name}", (string name) =>
+{
+	try
+	{
+		ITexture texture = TextureLibrary.Default.Get(name);
+
+		return Results.File(texture.GetData(), "image/png");
+	}
+	catch (UnauthorizedAccessException e)
+	{
+		return Results.Json(new { message = e.Message }, statusCode: StatusCodes.Status403Forbidden);
+	}
+	catch (FileNotFoundException)
+	{
+		return Results.NotFound(new { message = "texture " + name + " does not exist" });
+	}
+});
+
 app.MapGet("/api", () =>
 {
 	return "tank battles server!";
