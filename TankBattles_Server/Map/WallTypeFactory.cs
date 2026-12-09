@@ -7,14 +7,12 @@ public class WallTypeFactory
     {
         if (!_types.TryGetValue(name, out WallType? wallType))
         {
-            string textureUrl = "/texture/bricks.png";
+            string textureUrl = "/textures/bricks.png";
 
-            byte[] textureData = File.ReadAllBytes(
-                Path.Combine("wwwroot", "texture", "bricks.png")
-            );
+            ITexture texture = TextureLibrary.Default.Get("bricks.png");
 
             wallType = new WallType(
-                name, isWalkable, textureUrl, textureData
+                name, isWalkable, textureUrl, texture
             );
 
             _types.Add(name, wallType);
