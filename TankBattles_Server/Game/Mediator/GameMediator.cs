@@ -24,7 +24,10 @@ public sealed class GameMediator : IGameMediator
 		bool started = lobby.StartGame(playerId);
 
 		if (started)
+		{
 			game.BuildTeams(lobby.Players);
+			game.ResetTanksToCheckpoints();
+		}
 
 		return started;
 	}

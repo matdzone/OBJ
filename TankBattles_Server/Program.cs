@@ -48,6 +48,12 @@ app.MapGet("/textures/{name}", (string name) =>
 	}
 });
 
+app.MapGet("/checkpoints/{id}", (int id) =>
+{
+	return game.Checkpoints.History(id)
+		.Select(checkpoint => new { checkpoint.Label, checkpoint.CreatedAt });
+});
+
 app.MapGet("/api", () =>
 {
 	return "tank battles server!";
