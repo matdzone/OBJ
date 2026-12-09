@@ -9,18 +9,24 @@ public sealed class GameMediator : IGameMediator
 		this.lobby = lobby;
 	}
 
-	public Player JoinPlayer(string name, ITankFactory factory)
+	public Player JoinPlayer(string name, ITankFactory factory, int? team = null)
 	{
 		Player player = game.AddPlayer(name, factory);
 
 		lobby.AddPlayer(player);
+		lobby.AssignTeam(player, team);
 
 		return player;
 	}
 
 	public bool StartGame(int playerId)
 	{
-		return lobby.StartGame(playerId);
+		bool started = lobby.StartGame(playerId);
+
+		if (started)
+			game.BuildTeams(lobby.Players);
+
+		return started;
 	}
 
 	public bool SetPlayerReady(int playerId, bool ready)
@@ -37,14 +43,16 @@ public sealed class GameMediator : IGameMediator
 
 	public bool SetGameMode(int playerId, string gameMode)
 	{
-		if (lobby.HostId != playerId)
+		if (lobby.HostId != playerId || lobby.IsStarted)
 			return false;
 
-		if (gameMode != "Deathmatch" &&
-			gameMode != "Practice")
+		string[] allowed = { "Deathmatch", "Practice", Lobby.TeamMode };
+
+		if (!allowed.Contains(gameMode))
 			return false;
 
 		lobby.SetGameMode(gameMode);
+		lobby.ReassignTeams();
 
 		return true;
 	}

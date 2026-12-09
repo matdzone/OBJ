@@ -1,52 +1,45 @@
-public class GridIterator : IIterator<Position>
+using System.Collections;
+
+public class GridIterator : IEnumerator<Position>
 {
 	private readonly bool[,] _cells;
-	private int _x;
-	private int _y;
+	private int _index = -1;
 
 	public GridIterator(bool[,] cells)
 	{
 		_cells = cells;
 	}
 
-	public bool HasNext()
+	public Position Current { get; private set; } = null!;
+
+	object IEnumerator.Current => Current;
+
+	public bool MoveNext()
 	{
-		SkipBlocked();
+		int width = _cells.GetLength(0);
+		int height = _cells.GetLength(1);
 
-		return _y < _cells.GetLength(1);
-	}
+		while (++_index < width * height)
+		{
+			int x = _index % width;
+			int y = _index / width;
 
-	public Position Next()
-	{
-		if (!HasNext())
-			throw new InvalidOperationException("No more walkable tiles.");
+			if (_cells[x, y])
+			{
+				Current = new Position(x, y);
+				return true;
+			}
+		}
 
-		Position position = new Position(_x, _y);
-		Advance();
-
-		return position;
+		return false;
 	}
 
 	public void Reset()
 	{
-		_x = 0;
-		_y = 0;
+		_index = -1;
 	}
 
-	private void SkipBlocked()
+	public void Dispose()
 	{
-		while (_y < _cells.GetLength(1) && !_cells[_x, _y])
-			Advance();
-	}
-
-	private void Advance()
-	{
-		_x++;
-
-		if (_x >= _cells.GetLength(0))
-		{
-			_x = 0;
-			_y++;
-		}
 	}
 }

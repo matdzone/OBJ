@@ -3,7 +3,7 @@ public class BoxFactory
 	private readonly Random _random = new();
 
 	public Box? Create(
-		Maze maze,
+		MazeGrid grid,
 		IEnumerable<Player> players,
 		IEnumerable<Box> existingBoxes)
 	{
@@ -17,12 +17,8 @@ public class BoxFactory
 
 		List<(int X, int Y)> freeTiles = new();
 
-		IIterator<Position> tiles = new MazeGrid(maze).CreateIterator();
-
-		while (tiles.HasNext())
+		foreach (Position tile in grid)
 		{
-			Position tile = tiles.Next();
-
 			if (!occupied.Contains((tile.X, tile.Y)))
 				freeTiles.Add((tile.X, tile.Y));
 		}
