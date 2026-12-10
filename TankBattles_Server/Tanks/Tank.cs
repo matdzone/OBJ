@@ -276,16 +276,16 @@ public class Tank : IVisitable, ITankUnit
 		public string Label { get; }
 		public DateTime CreatedAt { get; } = DateTime.UtcNow;
 
-		public Tank Owner { get; }
-		public double X { get; }
-		public double Y { get; }
-		public double Angle { get; }
-		public int Health { get; }
-		public int Shield { get; }
-		public Weapon Weapon { get; }
-		public int WeaponUpgradeLevel { get; }
-		public string ShellMovement { get; }
-		public TankAppearance? Appearance { get; }
+		internal Tank Owner { get; }
+		internal double X { get; }
+		internal double Y { get; }
+		internal double Angle { get; }
+		internal int Health { get; }
+		internal int Shield { get; }
+		internal Weapon Weapon { get; }
+		internal int WeaponUpgradeLevel { get; }
+		internal string ShellMovement { get; }
+		internal TankAppearance? Appearance { get; }
 
 		public TankMemento(
 			Tank owner,

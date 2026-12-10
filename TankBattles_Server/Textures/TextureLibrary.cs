@@ -1,6 +1,6 @@
 public class TextureLibrary
 {
-	public const string DefaultDirectory = "wwwroot/texture";
+	public const string DefaultDirectory = "Assets/Textures";
 	public const long DefaultMaxBytes = 2 * 1024 * 1024;
 
 	private static TextureLibrary? _default;
